@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="QuickSearchAdminPortal.ApiClient/QuickSearchAdminPortal.ApiClient.csproj" />
+  <Project Path="QuickSearchAdminPortal.Models/QuickSearchAdminPortal.Models.csproj" />
+  <Project Path="QuickSearchAdminPortal/QuickSearchAdminPortal.csproj" />
+</Solution>

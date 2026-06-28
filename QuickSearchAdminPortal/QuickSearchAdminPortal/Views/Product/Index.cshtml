@@ -1,0 +1,206 @@
+@model PagedResponse<ProductResponse>
+@{
+    ViewData["Title"] = "Products Catalog";
+    
+    var prevPage = ViewBag.CurrentPage > 1 ? ViewBag.CurrentPage - 1 : 1;
+    var hasNext = Model != null && Model.Items != null && Model.Items.Count() == ViewBag.PageSize;
+    var nextPage = ViewBag.CurrentPage + 1;
+}
+
+<div class="d-flex flex-column gap-4">
+    <!-- Header Summary -->
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-1">Products Catalog</h1>
+            <p class="text-muted mb-0">Manage the product items. Data is fetched directly from the SQL Server database.</p>
+        </div>
+    </div>
+
+    <!-- Alert Success -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-success border-opacity-25 bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center gap-2 py-3 px-4" role="alert">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>@TempData["SuccessMessage"]</div>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-danger border-opacity-25 bg-danger bg-opacity-10 text-danger rounded-3 d-flex align-items-center gap-2 py-3 px-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>@TempData["ErrorMessage"]</div>
+        </div>
+    }
+
+    <!-- Search & Filter Card -->
+    <div class="premium-card">
+        <form method="get" asp-controller="Product" asp-action="Index">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label text-muted small" style="font-weight: 500;">Search Term (ID or Text)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark border-secondary border-opacity-50 text-muted" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;"><i class="bi bi-search"></i></span>
+                        <input type="text" name="term" value="@ViewBag.Term" class="form-control form-premium" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" placeholder="Search by name, category, brand..." />
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small" style="font-weight: 500;">Category</label>
+                    <input type="text" name="category" value="@ViewBag.Category" class="form-control form-premium" placeholder="e.g. beauty" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small" style="font-weight: 500;">Brand</label>
+                    <input type="text" name="brand" value="@ViewBag.Brand" class="form-control form-premium" placeholder="e.g. Essence" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small" style="font-weight: 500;">Sort By</label>
+                    <select name="sortField" class="form-select form-premium">
+                        <option value="Id" selected="@(ViewBag.SortField == "Id")">ID</option>
+                        <option value="Name" selected="@(ViewBag.SortField == "Name")">Name</option>
+                        <option value="Price" selected="@(ViewBag.SortField == "Price")">Price</option>
+                        <option value="Brand" selected="@(ViewBag.SortField == "Brand")">Brand</option>
+                        <option value="Category" selected="@(ViewBag.SortField == "Category")">Category</option>
+                        <option value="Rating" selected="@(ViewBag.SortField == "Rating")">Rating</option>
+                        <option value="Created_at" selected="@(ViewBag.SortField == "Created_at")">Created At</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label text-muted small" style="font-weight: 500;">Order</label>
+                    <select name="sortOrder" class="form-select form-premium">
+                        <option value="asc" selected="@(ViewBag.SortOrder == "asc")">Ascending</option>
+                        <option value="desc" selected="@(ViewBag.SortOrder == "desc")">Descending</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-premium-outline rounded-3 py-2 px-4">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+                </a>
+                <button type="submit" class="btn btn-premium rounded-3 py-2 px-4">
+                    <i class="bi bi-funnel"></i> Apply Filters
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Catalog Table -->
+    @if (Model == null || Model.Items == null || !Model.Items.Any())
+    {
+        <div class="premium-card text-center py-5">
+            <div class="text-muted mb-3"><i class="bi bi-info-circle fs-1"></i></div>
+            <h4 class="fw-bold">No Products Found</h4>
+            <p class="text-muted">No product entries match your search criteria or database is empty.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table premium-table align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">ID</th>
+                        <th>Product Details</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Price</th>
+                        <th>Rating</th>
+                        <th class="text-end" style="width: 140px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td class="fw-bold text-secondary">#@item.Id</td>
+                            <td>
+                                <div class="fw-semibold">@item.Name</div>
+                                <div class="text-muted small">Added: @item.Created_at.ToString("MMM dd, yyyy")</div>
+                            </td>
+                            <td>
+                                <span class="badge-category text-uppercase" style="letter-spacing: 0.5px;">@item.Category</span>
+                            </td>
+                            <td>
+                                @if (string.IsNullOrWhiteSpace(item.Brand))
+                                {
+                                    <span class="text-muted small">Generic</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-brand">@item.Brand</span>
+                                }
+                            </td>
+                            <td class="fw-semibold text-success">$@item.Price.ToString("F2")</td>
+                            <td>
+                                <div class="star-rating">
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                    <span class="fw-medium text-warning">@item.Rating.ToString("F1")</span>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a asp-controller="Product" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-premium btn-sm rounded-3 py-2 px-3">
+                                        <i class="bi bi-pencil-square me-1"></i> Edit
+                                    </a>
+                                    <form asp-controller="Product" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to delete product #@item.Id? This cannot be undone.');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 py-2 px-3">
+                                            <i class="bi bi-trash3 me-1"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-5">
+            <div class="text-muted small">
+                Showing page <strong class="text-white">@ViewBag.CurrentPage</strong>
+            </div>
+            <div class="d-flex gap-2">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <a asp-controller="Product" asp-action="Index" 
+                       asp-route-pageNumber="@prevPage"
+                       asp-route-term="@ViewBag.Term"
+                       asp-route-category="@ViewBag.Category"
+                       asp-route-brand="@ViewBag.Brand"
+                       asp-route-sortField="@ViewBag.SortField"
+                       asp-route-sortOrder="@ViewBag.SortOrder"
+                       class="btn btn-premium-outline rounded-3 py-2 px-3">
+                        <i class="bi bi-chevron-left me-1"></i> Previous
+                    </a>
+                }
+                else
+                {
+                    <button class="btn btn-premium-outline rounded-3 py-2 px-3 opacity-50" disabled>
+                        <i class="bi bi-chevron-left me-1"></i> Previous
+                    </button>
+                }
+
+                @if (hasNext)
+                {
+                    <a asp-controller="Product" asp-action="Index" 
+                       asp-route-pageNumber="@nextPage"
+                       asp-route-term="@ViewBag.Term"
+                       asp-route-category="@ViewBag.Category"
+                       asp-route-brand="@ViewBag.Brand"
+                       asp-route-sortField="@ViewBag.SortField"
+                       asp-route-sortOrder="@ViewBag.SortOrder"
+                       class="btn btn-premium rounded-3 py-2 px-3">
+                        Next <i class="bi bi-chevron-right ms-1"></i>
+                    </a>
+                }
+                else
+                {
+                    <button class="btn btn-premium rounded-3 py-2 px-3 opacity-50" disabled>
+                        Next <i class="bi bi-chevron-right ms-1"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>

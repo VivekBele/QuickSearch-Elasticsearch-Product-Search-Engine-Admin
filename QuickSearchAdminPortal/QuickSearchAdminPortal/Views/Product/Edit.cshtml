@@ -1,0 +1,96 @@
+@model ProductResponse
+@{
+    ViewData["Title"] = $"Edit Product - #{Model.Id}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Back Link -->
+        <a asp-controller="Product" asp-action="Index" class="text-decoration-none text-muted hover-white d-inline-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-arrow-left"></i> Back to Catalog
+        </a>
+
+        <div class="premium-card border-success border-opacity-10">
+            <!-- Header -->
+            <div class="border-bottom border-secondary border-opacity-25 pb-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="fw-bold mb-1">Edit Product</h2>
+                        <p class="text-muted mb-0">Modify information for product <strong class="text-white">#@Model.Id</strong>. Updates will apply to both database and search index.</p>
+                    </div>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-3">
+                        <i class="bi bi-shield-check"></i> Admin Mode
+                    </span>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <form asp-controller="Product" asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="Created_at" />
+                <input type="hidden" asp-for="ImageURL" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger border-danger border-opacity-25 bg-danger bg-opacity-10 text-danger rounded-3 py-2 px-3 mb-4" style="font-size: 0.9rem;"></div>
+
+                <div class="row g-4">
+                    <!-- Name -->
+                    <div class="col-12">
+                        <label asp-for="Name" class="form-label text-muted fw-500">Product Name</label>
+                        <input type="text" asp-for="Name" class="form-control form-premium" placeholder="Enter product name" required autocomplete="off" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="col-md-6">
+                        <label asp-for="Category" class="form-label text-muted fw-500">Category</label>
+                        <input type="text" asp-for="Category" class="form-control form-premium" placeholder="Enter product category" required autocomplete="off" />
+                        <span asp-validation-for="Category" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Brand -->
+                    <div class="col-md-6">
+                        <label asp-for="Brand" class="form-label text-muted" style="font-weight: 500;">Brand</label>
+                        <input type="text" asp-for="Brand" class="form-control form-premium" placeholder="Enter product brand" autocomplete="off" />
+                        <span asp-validation-for="Brand" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="col-md-6">
+                        <label asp-for="Price" class="form-label text-muted" style="font-weight: 500;">Price ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary border-opacity-50 text-muted" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;">$</span>
+                            <input type="number" step="0.01" min="0" asp-for="Price" class="form-control form-premium" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" placeholder="0.00" required />
+                        </div>
+                        <span asp-validation-for="Price" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="col-md-6">
+                        <label asp-for="Rating" class="form-label text-muted" style="font-weight: 500;">Rating (0.0 to 5.0)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary border-opacity-50 text-muted" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;"><i class="bi bi-star"></i></span>
+                            <input type="number" step="0.01" min="0" max="5" asp-for="Rating" class="form-control form-premium" style="border-top-left-radius: 0; border-bottom-left-radius: 0;" placeholder="0.0" required />
+                        </div>
+                        <span asp-validation-for="Rating" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Read Only created date -->
+                    <div class="col-12 text-muted small mt-2">
+                        <i class="bi bi-calendar3"></i> Record created on: @Model.Created_at.ToString("dddd, MMMM dd, yyyy 'at' hh:mm tt")
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-end gap-3 mt-5 border-top border-secondary border-opacity-25 pt-4">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-premium-outline rounded-3 py-2 px-4" style="padding-top: 0.6rem; padding-bottom: 0.6rem;">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-premium rounded-3 py-2 px-5" style="padding-top: 0.6rem; padding-bottom: 0.6rem;">
+                        <i class="bi bi-cloud-arrow-up me-2"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
