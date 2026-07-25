@@ -11,7 +11,7 @@ namespace QuickSearchAdminPortal.Models
         public string Name { get; set; } = string.Empty;
 
         [JsonPropertyName("price")]
-        public double Price { get; set; }
+        public decimal Price { get; set; }
 
         [JsonPropertyName("brand")]
         public string? Brand { get; set; }
@@ -20,7 +20,7 @@ namespace QuickSearchAdminPortal.Models
         public string? Category { get; set; }
 
         [JsonPropertyName("rating")]
-        public double Rating { get; set; }
+        public decimal Rating { get; set; }
 
         [JsonPropertyName("created_at")]
         public DateTime Created_at { get; set; }
